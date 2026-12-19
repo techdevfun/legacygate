@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "system": "billing-archive",
+      "cve": "CVE-2026-10001",
+      "severity": "high",
+      "knownExploited": false,
+      "knownExploitedDate": null,
+      "reportedDate": "2026-11-20",
+      "patchedDate": "2026-12-02",
+      "status": "patched"
+    }
+  ]
+}

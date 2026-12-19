@@ -1,0 +1,10 @@
+{
+  "assurance": [
+    {
+      "system": "legacy-contact-centre",
+      "lastVulnScan": null,
+      "lastPentest": null,
+      "detectionSource": "external-regulator-alert"
+    }
+  ]
+}

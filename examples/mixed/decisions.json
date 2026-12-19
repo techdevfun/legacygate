@@ -1,0 +1,11 @@
+{
+  "decisions": [
+    {
+      "system": "billing-archive",
+      "decision": "notify-if-customer-data-taken",
+      "signer": "ciso-office",
+      "date": "2026-11-01",
+      "rationale": "Signed in advance."
+    }
+  ]
+}

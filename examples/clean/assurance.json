@@ -1,0 +1,10 @@
+{
+  "assurance": [
+    {
+      "system": "billing-archive",
+      "lastVulnScan": "2026-12-10",
+      "lastPentest": "2026-06-15",
+      "detectionSource": "internal-monitoring"
+    }
+  ]
+}

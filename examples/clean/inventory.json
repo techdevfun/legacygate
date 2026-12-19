@@ -1,0 +1,18 @@
+{
+  "systems": [
+    {
+      "name": "billing-archive",
+      "owner": "platform-team",
+      "dataClasses": [
+        "customer-contact"
+      ],
+      "recordCount": 42000,
+      "internetFacing": false,
+      "closureDate": "2027-09-30",
+      "compensatingControls": [
+        "network-segmentation",
+        "read-only-replica"
+      ]
+    }
+  ]
+}

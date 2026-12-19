@@ -1,0 +1,44 @@
+# legacygate 0.1.0 - is your legacy estate measured, or just old?
+# fixtures are synthetic (examples/): invented systems, no real data
+
+$ node dist/cli.js scan examples/hmrc-shape --today 2026-12-19
+legacygate scan - legacy exposure gate (today: 2026-12-19)
+
+legacy-contact-centre  [EXPOSED]  owner: NONE  closure: 2028-12-31  internet-facing: no  records: 8500000
+  [exposed] KEV_OVERDUE: CVE-2017-10271 is known-exploited, unpatched for 1389 days (SLA 14), on a system holding customer data
+  [review] NO_COMPENSATING_CONTROL: CVE-2017-10271 is unpatched and no compensating controls are recorded for this system
+  [review] NO_OWNER: no named owner; nobody is accountable for patching or closure
+  [review] NO_VULN_SCAN: no vulnerability scan date recorded; unmeasured is not low risk
+  [review] NO_PENTEST: no penetration test date recorded
+  [review] EXTERNAL_DETECTION: detection source is "external-regulator-alert"; the estate did not find this itself
+  [review] DECISION_UNSIGNED: a disclosure decision record exists but has no signer; nobody owns the call
+  [review] DECISION_INCOMPLETE: a disclosure decision record is missing its date or rationale
+
+verdict: EXPOSED
+next: patch or isolate the exposed system now, then run: legacygate playbook
+exit: 1
+
+$ node dist/cli.js inventory examples/mixed --today 2026-12-19
+legacygate inventory - who holds what, and what is still open
+
+billing-archive [CONTAINED]
+  owner: platform-team  closure: 2027-09-30  data: customer-contact  records: 42000
+  findings: none recorded
+  last scan: 2026-12-10  last pentest: 2026-06-15  detection: internal-monitoring
+
+old-reporting-box [REVIEW]
+  owner: NONE  closure: NONE  data: internal-reports  records: 900
+  findings: none recorded
+  last scan: 2026-01-05  last pentest: NEVER  detection: UNKNOWN
+exit: 0
+
+$ node dist/cli.js scan examples/clean --today 2026-12-19
+legacygate scan - legacy exposure gate (today: 2026-12-19)
+
+billing-archive  [CONTAINED]  owner: platform-team  closure: 2027-09-30  internet-facing: no  records: 42000
+  [info] CONTAINED_CHECKS_PASS: owner named, closure date in the future, scan and pentest in date, no overdue unpatched findings
+
+verdict: CONTAINED
+next: keep the scan and pentest cadence; re-run on every inventory change
+exit: 0
+

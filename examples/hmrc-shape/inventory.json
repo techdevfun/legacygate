@@ -1,0 +1,15 @@
+{
+  "systems": [
+    {
+      "name": "legacy-contact-centre",
+      "owner": null,
+      "dataClasses": [
+        "customer-contact"
+      ],
+      "recordCount": 8500000,
+      "internetFacing": false,
+      "closureDate": "2028-12-31",
+      "compensatingControls": []
+    }
+  ]
+}

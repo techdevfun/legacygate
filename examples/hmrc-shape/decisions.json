@@ -1,0 +1,11 @@
+{
+  "decisions": [
+    {
+      "system": "legacy-contact-centre",
+      "decision": "do-not-notify",
+      "signer": null,
+      "date": null,
+      "rationale": null
+    }
+  ]
+}

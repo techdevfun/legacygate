@@ -1,0 +1,65 @@
+name: legacygate
+description: >-
+  Gate CI on legacy exposure: named owner, closure date, known-exploited
+  flaws past their patch SLA, vulnerability scan and pentest freshness, and
+  signed notify-or-not decision records. Offline, reads JSON you supply,
+  never prints secret values.
+author: TECHDEV
+inputs:
+  path:
+    description: Directory with inventory/findings/assurance/decisions JSON, or one JSON file
+    required: false
+    default: "."
+  fail-on:
+    description: "Gate threshold: exposed, review or never"
+    required: false
+    default: "review"
+  today:
+    description: Optional pinned date YYYY-MM-DD for reproducible runs
+    required: false
+    default: ""
+  sarif:
+    description: Optional path to write a SARIF report for code scanning
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+    - name: Build legacygate from source
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci --ignore-scripts
+        npm run build
+    - name: Run legacygate gate
+      shell: bash
+      env:
+        LG_PATH: ${{ inputs.path }}
+        LG_FAIL_ON: ${{ inputs.fail-on }}
+        LG_TODAY: ${{ inputs.today }}
+        LG_SARIF: ${{ inputs.sarif }}
+      run: |
+        set -eu
+        cli="${{ github.action_path }}/dist/cli.js"
+        summary="$(mktemp)"
+        args=(scan "$LG_PATH" --fail-on "$LG_FAIL_ON" --summary "$summary")
+        if [ -n "$LG_TODAY" ]; then
+          args+=(--today "$LG_TODAY")
+        fi
+        if [ -n "$LG_SARIF" ]; then
+          args+=(--sarif "$LG_SARIF")
+        fi
+        set +e
+        node "$cli" "${args[@]}"
+        code=$?
+        set -e
+        if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -s "$summary" ]; then
+          cat "$summary" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        exit "$code"
+branding:
+  icon: shield
+  color: orange

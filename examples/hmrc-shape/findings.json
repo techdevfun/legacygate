@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "system": "legacy-contact-centre",
+      "cve": "CVE-2017-10271",
+      "severity": "critical",
+      "knownExploited": true,
+      "knownExploitedDate": "2023-03-01",
+      "reportedDate": "2023-03-01",
+      "patchedDate": null,
+      "status": "open"
+    }
+  ]
+}

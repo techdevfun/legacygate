@@ -1,0 +1,59 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20.x, 22.x]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run lint
+        name: lint (eslint + prettier)
+      - run: npm test
+      - run: node scripts/preflight.js
+        name: preflight (ASCII-only public content scan)
+      - name: dogfood (exposed example fails, clean passes, review exits 2)
+        run: |
+          node dist/cli.js scan examples/hmrc-shape --today 2026-12-19 || test $? -eq 1
+          node dist/cli.js scan examples/clean --today 2026-12-19
+          node dist/cli.js scan examples/mixed --today 2026-12-19 || test $? -eq 2
+          node dist/cli.js scan examples/hmrc-shape --today 2026-12-19 --sarif /tmp/legacygate.sarif --fail-on never
+          node -e "JSON.parse(require('fs').readFileSync('/tmp/legacygate.sarif','utf8'))"
+          node dist/cli.js inventory examples/mixed --today 2026-12-19
+          node dist/cli.js explain legacy-contact-centre examples/hmrc-shape --today 2026-12-19 || test $? -eq 1
+          node dist/cli.js validate examples/clean
+          node dist/cli.js playbook examples/hmrc-shape --today 2026-12-19
+      - name: composite action smoke test (clean example)
+        uses: ./
+        with:
+          path: examples/clean
+          today: "2026-12-19"
+      - name: composite action smoke test (exposed example must fail)
+        id: legacygate-exposed-smoke
+        continue-on-error: true
+        uses: ./
+        with:
+          path: examples/hmrc-shape
+          today: "2026-12-19"
+      - name: assert exposed composite smoke failed the gate
+        if: steps.legacygate-exposed-smoke.outcome != 'failure'
+        run: |
+          echo "::error::legacygate composite action did not fail on examples/hmrc-shape (outcome: ${{ steps.legacygate-exposed-smoke.outcome }})"
+          exit 1
+      - name: secret scan (grep-based, high-confidence patterns only)
+        run: |
+          ! grep -rE -i --exclude-dir=node_modules --exclude-dir=.git --exclude=ci.yml -e 'ghp_[A-Za-z0-9]{20,}' -e 'github_pat_[A-Za-z0-9_]{20,}' -e 'AKIA[0-9A-Z]{16}' -e 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY' .
