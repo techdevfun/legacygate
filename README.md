@@ -38,8 +38,26 @@ call. That measurement is the whole of this tool.
 
 Unknown is never guessed safe. A missing `knownExploited` flag, a missing
 assurance record or a missing `internetFacing` field is REVIEW, with the
-unknown named. `--fail-on exposed|review|never` sets the gate; the
-default is `review`.
+unknown named. So is messy input: an entry missing its identifying fields,
+a finding, assurance or decision record naming a system that is not in
+the inventory (a typo does not quietly drop a known-exploited flaw), a
+whole input section that was not supplied (`findings not supplied` is not
+the same as supplied and empty), duplicate system names, duplicate
+assurance records (every record is checked, so a stale one cannot hide
+behind a fresh one), a date that is not a real calendar date
+(`2027-02-30`), a scan, pentest, decision, report or patch date in the
+future, a patch dated before the report, a `patched` status with no
+patched date, and an unpatched finding whose severity is missing or not
+one of critical, high, medium, low or none. All of these surface in
+`scan` itself, not only in `validate`. `--fail-on exposed|review|never`
+sets the gate; the default is `review`.
+
+Severity policy, stated plainly: known-exploited flaws gate at the
+known-exploited SLA and critical/high findings at the patch SLA. Medium,
+low and none findings carry no patch SLA; they are still listed as
+`OPEN_FINDING` info lines so a CONTAINED verdict never hides an open
+finding, and an unpatched finding with no compensating controls recorded
+is REVIEW at any severity.
 
 ## Commands
 
@@ -57,7 +75,11 @@ Exposure days run from the reported date to the patch date, or to today
 when unpatched. `--today YYYY-MM-DD` pins today so runs are reproducible.
 SLAs and freshness limits are flags with stated defaults (known-exploited
 14 days, other critical/high 30 days, scan 90 days, pentest 365 days);
-see [docs/input-format.md](docs/input-format.md).
+see [docs/input-format.md](docs/input-format.md). Flags are validated:
+every command accepts `--help`/`-h`, and an unknown flag, a `--today`
+that is not a real calendar date, a `--fail-on` outside
+exposed/review/never, or an SLA that is not a non-negative integer is a
+clear error with exit 2, never a silent fallback to a default.
 
 ## Install (from source)
 
@@ -126,7 +148,12 @@ averaged away.
 
 - It measures only the JSON you supply. It never connects to a system,
   runs a scan, or verifies that an owner, date or patch is real. A tidy
-  inventory of a messy estate reports CONTAINED.
+  inventory of a messy estate reports CONTAINED. What it does catch is
+  messy data inside the files: malformed or orphaned entries, missing
+  sections, duplicates, impossible or future dates and unknown
+  severities all gate as REVIEW instead of being dropped. A system left
+  out of the inventory entirely is still invisible; no tool can measure
+  what it was never told about.
 - Known-exploited status comes from your findings file. legacygate does
   not fetch CISA KEV or any feed; wire your scanner output into
   `findings.json` and keep it current, or the gate ages stale data.
@@ -134,8 +161,11 @@ averaged away.
   contact, taxpayer, patient, account). A data class named anything else
   is treated as non-customer data, so name classes plainly.
 - Secret-like values in the input are counted, never printed, in every
-  output format. The input file itself should still be treated as
-  sensitive: it maps your weakest systems.
+  output format (text, JSON, SARIF, summary, inventory, explain and
+  validate). Key matching splits camelCase and separators, so
+  `clientSecret`, `api_token`, `accessToken`, `aws_secret_access_key`
+  and `credentials` all count. The input file itself should still be
+  treated as sensitive: it maps your weakest systems.
 - One verdict per system, no scoring model. A system one day past a scan
   limit and a system never scanned are both REVIEW; the finding text
   carries the difference.

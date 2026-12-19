@@ -12,7 +12,7 @@ legacy-contact-centre  [EXPOSED]  owner: NONE  closure: 2028-12-31  internet-fac
   [review] NO_PENTEST: no penetration test date recorded
   [review] EXTERNAL_DETECTION: detection source is "external-regulator-alert"; the estate did not find this itself
   [review] DECISION_UNSIGNED: a disclosure decision record exists but has no signer; nobody owns the call
-  [review] DECISION_INCOMPLETE: a disclosure decision record is missing its date or rationale
+  [review] DECISION_INCOMPLETE: a disclosure decision record is missing its decision, date or rationale
 
 verdict: EXPOSED
 next: patch or isolate the exposed system now, then run: legacygate playbook
@@ -36,7 +36,7 @@ $ node dist/cli.js scan examples/clean --today 2026-12-19
 legacygate scan - legacy exposure gate (today: 2026-12-19)
 
 billing-archive  [CONTAINED]  owner: platform-team  closure: 2027-09-30  internet-facing: no  records: 42000
-  [info] CONTAINED_CHECKS_PASS: owner named, closure date in the future, scan and pentest in date, no overdue unpatched findings
+  [info] CONTAINED_CHECKS_PASS: owner named, closure date in the future, scan and pentest in date, no known-exploited or critical/high finding past its SLA
 
 verdict: CONTAINED
 next: keep the scan and pentest cadence; re-run on every inventory change

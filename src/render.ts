@@ -137,6 +137,15 @@ export function renderSummary(result: ScanResult): string {
       `| ${system.name} | ${system.verdict} | ${system.owner ?? "NONE"} | ${system.closureDate ?? "NONE"} | ${codes || "none"} |`,
     );
   }
+  const inputHits = result.hits.filter(
+    (h) => h.system === "(input)" && h.level !== "info",
+  );
+  if (inputHits.length > 0) {
+    lines.push("", "Input findings (not tied to one system):", "");
+    for (const h of inputHits) {
+      lines.push(`- ${h.code}: ${h.message}`);
+    }
+  }
   lines.push(
     "",
     "Legacy is not low risk. It is unmeasured risk until this gate says otherwise.",
@@ -167,13 +176,25 @@ export function renderInventory(
         `  ${finding.cve} severity=${finding.severity ?? "UNKNOWN"} known-exploited=${finding.knownExploited === null ? "UNKNOWN" : String(finding.knownExploited)} status=${isPatched(finding) ? "patched" : "open"} exposure-days=${days === null ? "UNKNOWN" : days}`,
       );
     }
-    const assurance = estate.assurance.find((a) => a.system === system.name);
-    lines.push(
-      assurance
-        ? `  last scan: ${assurance.lastVulnScan ?? "NEVER"}  last pentest: ${assurance.lastPentest ?? "NEVER"}  detection: ${assurance.detectionSource ?? "UNKNOWN"}`
-        : "  assurance: NO RECORD (scan and pentest UNKNOWN)",
-    );
+    const records = estate.assurance.filter((a) => a.system === system.name);
+    if (records.length === 0) {
+      lines.push("  assurance: NO RECORD (scan and pentest UNKNOWN)");
+    }
+    for (const assurance of records) {
+      lines.push(
+        `  last scan: ${assurance.lastVulnScan ?? "NEVER"}  last pentest: ${assurance.lastPentest ?? "NEVER"}  detection: ${assurance.detectionSource ?? "UNKNOWN"}`,
+      );
+    }
     lines.push("");
+  }
+  const inputHits = result.hits.filter(
+    (h) => h.system === "(input)" && h.level !== "info",
+  );
+  if (inputHits.length > 0) {
+    lines.push("input findings (not tied to one system):");
+    for (const h of inputHits) {
+      lines.push(`  [${h.level}] ${h.code}: ${h.message}`);
+    }
   }
   return lines.join("\n").trimEnd();
 }
@@ -203,6 +224,15 @@ export function renderPlaybook(result: ScanResult): string {
   const exposed = result.systems.filter((s) => s.verdict === "EXPOSED");
   if (exposed.length > 0) {
     lines.push(`Act first on: ${exposed.map((s) => s.name).join(", ")}`);
+  }
+  const inputHits = result.hits.filter(
+    (h) => h.system === "(input)" && h.level !== "info",
+  );
+  if (inputHits.length > 0) {
+    lines.push("Fix the input first; unmeasured data gates as REVIEW:");
+    for (const h of inputHits) {
+      lines.push(`- ${h.code}: ${h.message}`);
+    }
   }
   lines.push(`Current verdict: ${result.verdict}`);
   return lines.join("\n");
